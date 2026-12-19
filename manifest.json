@@ -1,0 +1,17 @@
+{
+  "name": "Star Clicker — Звёздный кликер",
+  "short_name": "Star Clicker",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#111827",
+  "description": "Кликай, копи звёзды, прокачивайся и дари игровые подарки.",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

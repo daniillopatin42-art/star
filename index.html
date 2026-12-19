@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="Звёздный кликер — копи звёзды, прокачивайся и дари подарки друзьям.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>Star Clicker</title>
+  <style>
+    :root{--bg:#0b1020;--panel:#151d32;--panel2:#1d2943;--text:#f4f6ff;--muted:#9ba8c7;--gold:#ffd45b;--blue:#69a8ff;--line:#2a3858}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#253b70 0%,var(--bg) 55%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;padding-bottom:90px}
+    button,input{font:inherit}button{cursor:pointer;color:inherit;border:0}
+    .app{max-width:520px;margin:auto;padding:16px 14px 28px}.top{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 18px}.brand{font-weight:900;letter-spacing:.4px;font-size:19px}.brand span{color:var(--gold)}.pill{background:#202d49;border:1px solid var(--line);border-radius:20px;padding:7px 11px;color:var(--muted);font-size:12px}
+    .balance{background:linear-gradient(135deg,#263a66,#172541);border:1px solid #405782;border-radius:22px;text-align:center;padding:20px 14px;margin-bottom:16px;box-shadow:0 12px 35px #0004}.balance small{color:#c3cee9}.amount{font-size:38px;font-weight:900;margin:4px 0;color:var(--gold);text-shadow:0 3px 20px #ffc83d44}.rate{font-size:12px;color:#b9c8e8}
+    .tap-area{display:grid;place-items:center;padding:10px 0 18px}.star-button{width:218px;height:218px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff5b9,#ffda55 34%,#f2a91e 70%,#a65b12);box-shadow:0 0 0 12px #ffd45b12,0 0 55px #ffc83d55,inset 0 -12px 20px #8e4a2470;display:grid;place-items:center;transition:transform .08s;user-select:none}.star-button:active{transform:scale(.94)}.star-button span{font-size:112px;filter:drop-shadow(0 7px 3px #8b541c55)}.tap-hint{color:var(--muted);font-size:12px;margin-top:13px}
+    .section{display:none}.section.active{display:block}.section-title{font-size:20px;font-weight:850;margin:10px 2px 12px}.card{background:linear-gradient(145deg,var(--panel),#111a2d);border:1px solid var(--line);border-radius:17px;padding:14px;margin:10px 0}.row{display:flex;align-items:center;gap:12px}.grow{flex:1;min-width:0}.emoji{font-size:30px;width:42px;text-align:center}.muted{color:var(--muted);font-size:12px}.item-title{font-weight:750}.action{background:linear-gradient(135deg,#6caaff,#477ee6);padding:10px 13px;border-radius:12px;font-weight:800;white-space:nowrap}.action.gold{background:linear-gradient(135deg,#ffe27d,#efa92e);color:#392609}.action:disabled{opacity:.4;cursor:not-allowed}.tabs{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#10182beF;border-top:1px solid var(--line);display:flex;justify-content:center;padding:9px max(8px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom));backdrop-filter:blur(15px)}.tabs-inner{display:flex;max-width:520px;width:100%;justify-content:space-around}.tab{background:transparent;color:var(--muted);font-size:11px;display:grid;gap:3px;justify-items:center;min-width:58px}.tab b{font-size:21px}.tab.active{color:var(--gold)}
+    .profile-head{display:flex;align-items:center;gap:14px}.avatar{width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,#5b8ee8,#a66cff);display:grid;place-items:center;font-size:32px}.field{width:100%;background:#0d1527;color:white;border:1px solid var(--line);border-radius:11px;padding:11px;margin-top:7px}.gift{font-size:28px}.chatline{padding:12px 0;border-bottom:1px solid var(--line)}.chatline:last-child{border:0}.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#263653;border:1px solid #52698e;padding:10px 15px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:10}.toast.show{opacity:1}.empty{text-align:center;color:var(--muted);padding:25px 8px}.install-note{font-size:12px;color:var(--muted);line-height:1.5}.tiny{font-size:11px;color:var(--muted)}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="top"><div class="brand">⭐ STAR <span>CLICKER</span></div><div class="pill" id="levelPill">Уровень 1</div></header>
+  <main>
+    <section id="home" class="section active">
+      <div class="balance"><small>ТВОЙ БАЛАНС</small><div class="amount">⭐ <span id="balance">0</span></div><div class="rate" id="rate">+1 ⭐ за нажатие</div></div>
+      <div class="tap-area"><button class="star-button" id="tapBtn" aria-label="Нажми, чтобы получить звёзды"><span>⭐</span></button><div class="tap-hint">Нажимай на звезду и копи богатство</div></div>
+      <div class="card row"><div class="emoji">⚡</div><div class="grow"><div class="item-title">Энергия клика</div><div class="muted">Каждое нажатие приносит звёзды</div></div><b id="perTap">+1</b></div>
+      <div class="card row"><div class="emoji">📈</div><div class="grow"><div class="item-title">Пассивный доход</div><div class="muted">Звёзды начисляются автоматически</div></div><b id="perSec">0/сек</b></div>
+    </section>
+
+    <section id="upgrade" class="section">
+      <div class="section-title">🚀 Прокачка</div>
+      <div id="upgradeList"></div>
+    </section>
+
+    <section id="favorites" class="section">
+      <div class="section-title">💛 Избранное и подарки</div>
+      <div class="card"><div class="item-title">Подарки для друзей</div><div class="muted">Выбери подарок и отправь его персонажу. Это игровые подарки — они не отправляются в настоящий Telegram.</div></div>
+      <div id="giftList"></div>
+      <div class="section-title">⭐ Избранные</div>
+      <div id="friends"></div>
+      <div class="card"><input class="field" id="friendName" maxlength="24" placeholder="Имя друга"><button class="action" style="width:100%;margin-top:9px" id="addFriend">Добавить в избранное</button></div>
+    </section>
+
+    <section id="chat" class="section">
+      <div class="section-title">💬 Чат</div>
+      <div class="card"><div class="muted">Локальный игровой чат</div><div id="messages"><div class="chatline"><b>⭐ StarBot</b><div class="muted">Добро пожаловать! Копи звёзды и отправляй подарки.</div></div></div><input class="field" id="messageInput" maxlength="120" placeholder="Написать сообщение…"><button class="action" style="width:100%;margin-top:9px" id="sendMessage">Отправить</button></div>
+    </section>
+
+    <section id="profile" class="section">
+      <div class="section-title">👤 Профиль</div>
+      <div class="card profile-head"><div class="avatar" id="avatar">😎</div><div class="grow"><div class="item-title" id="profileName">Игрок</div><div class="muted" id="profileLevel">Уровень 1</div></div></div>
+      <div class="card"><label class="muted" for="nameInput">Имя игрока</label><input class="field" id="nameInput" maxlength="20" placeholder="Введи имя"><button class="action" style="width:100%;margin-top:9px" id="saveName">Сохранить имя</button></div>
+      <div class="card"><div class="row"><div class="grow"><div class="muted">Всего заработано</div><b id="totalEarned">0 ⭐</b></div><div class="grow"><div class="muted">Подарков отправлено</div><b id="giftsSent">0</b></div></div></div>
+      <div class="card"><div class="item-title">Установка игры</div><p class="install-note">Открой игру в браузере по HTTPS. На iPhone нажми «Поделиться» → «На экран Домой». На Android открой меню браузера → «Установить приложение» или «Добавить на главный экран».</p><button class="action" id="installBtn" style="width:100%;display:none">Установить приложение</button><div class="tiny">Прогресс сохраняется на этом устройстве.</div></div>
+      <button class="action" id="resetBtn" style="background:#713d50;width:100%">Сбросить прогресс</button>
+    </section>
+  </main>
+</div>
+<nav class="tabs"><div class="tabs-inner">
+  <button class="tab active" data-tab="home"><b>⭐</b>Главная</button>
+  <button class="tab" data-tab="upgrade"><b>🚀</b>Прокачка</button>
+  <button class="tab" data-tab="favorites"><b>🎁</b>Подарки</button>
+  <button class="tab" data-tab="chat"><b>💬</b>Чат</button>
+  <button class="tab" data-tab="profile"><b>👤</b>Профиль</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const upgrades=[
+ {id:'finger',name:'Сильный палец',desc:'+1 звезда за клик',icon:'👆',base:25,click:1},
+ {id:'glove',name:'Золотая перчатка',desc:'+5 звёзд за клик',icon:'🧤',base:180,click:5},
+ {id:'bot',name:'Звёздный бот',desc:'+1 звезда каждую секунду',icon:'🤖',base:100,sec:1},
+ {id:'farm',name:'Звёздная ферма',desc:'+5 звёзд каждую секунду',icon:'🏭',base:650,sec:5},
+ {id:'rocket',name:'Космический бустер',desc:'+25 звёзд каждую секунду',icon:'🚀',base:3000,sec:25}
+];
+const gifts=[{name:'Роза',icon:'🌹',cost:20},{name:'Сердце',icon:'💝',cost:75},{name:'Мишка',icon:'🧸',cost:180},{name:'Торт',icon:'🎂',cost:350},{name:'Алмаз',icon:'💎',cost:900},{name:'Золотая звезда',icon:'🌟',cost:2000}];
+let state=JSON.parse(localStorage.getItem('starClickerSave')||'null')||{balance:0,total:0,click:1,sec:0,levels:{},friends:[],messages:[],gifts:0,name:'Игрок'};
+let deferredPrompt=null;
+function save(){localStorage.setItem('starClickerSave',JSON.stringify(state))}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1700)}
+function fmt(n){return Math.floor(n).toLocaleString('ru-RU')}
+function level(){return 1+Math.floor(state.total/500)}
+function render(){
+ $('balance').textContent=fmt(state.balance);$('rate').textContent='+'+state.click+' ⭐ за нажатие';$('perTap').textContent='+'+state.click;$('perSec').textContent=state.sec+'/сек';
+ $('levelPill').textContent='Уровень '+level();$('profileLevel').textContent='Уровень '+level();$('profileName').textContent=state.name;$('nameInput').value=state.name;$('totalEarned').textContent=fmt(state.total)+' ⭐';$('giftsSent').textContent=state.gifts;$('avatar').textContent=state.name==='Игрок'?'😎':state.name.slice(0,1).toUpperCase();
+ $('upgradeList').innerHTML=upgrades.map(u=>{let n=state.levels[u.id]||0,cost=Math.floor(u.base*Math.pow(1.65,n));return `<div class="card row"><div class="emoji">${u.icon}</div><div class="grow"><div class="item-title">${u.name} <span class="muted">ур. ${n}</span></div><div class="muted">${u.desc}</div><div class="tiny">Цена: ⭐ ${fmt(cost)}</div></div><button class="action gold" onclick="buyUpgrade('${u.id}',${cost})">Купить</button></div>`}).join('');
+ $('giftList').innerHTML=gifts.map((g,i)=>`<div class="card row"><div class="emoji gift">${g.icon}</div><div class="grow"><div class="item-title">${g.name}</div><div class="muted">⭐ ${fmt(g.cost)}</div></div><button class="action" onclick="sendGift(${i})">Подарить</button></div>`).join('');
+ $('friends').innerHTML=state.friends.length?state.friends.map((f,i)=>`<div class="card row"><div class="emoji">👤</div><div class="grow"><b>${escapeHtml(f)}</b><div class="muted">В избранном</div></div><button class="action" onclick="removeFriend(${i})">Удалить</button></div>`).join(''):'<div class="empty">Пока никого нет. Добавь друга выше!</div>';
+ $('messages').innerHTML='<div class="chatline"><b>⭐ StarBot</b><div class="muted">Добро пожаловать! Копи звёзды и отправляй подарки.</div></div>'+state.messages.map(m=>`<div class="chatline"><b>${escapeHtml(m.name)}</b><div>${escapeHtml(m.text)}</div></div>`).join('');
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('tapBtn').addEventListener('click',()=>{state.balance+=state.click;state.total+=state.click;save();render()});
+function buyUpgrade(id,cost){if(state.balance<cost){toast('Не хватает звёзд!');return}let u=upgrades.find(x=>x.id===id);state.balance-=cost;state.levels[id]=(state.levels[id]||0)+1;if(u.click)state.click+=u.click;if(u.sec)state.sec+=u.sec;save();render();toast('Прокачка куплена!')}
+function sendGift(i){let g=gifts[i];if(!state.friends.length){toast('Сначала добавь друга в избранное');return}if(state.balance<g.cost){toast('Не хватает звёзд!');return}let who=prompt('Кому подарить? Введи имя друга:',state.friends[0]);if(!who)return;if(!state.friends.includes(who)){toast('Такого друга нет в избранном');return}state.balance-=g.cost;state.gifts++;state.messages.push({name:'⭐ StarBot',text:`${state.name} подарил(а) ${who}: ${g.icon} ${g.name}!`});save();render();toast('Подарок отправлен!')}
+function removeFriend(i){state.friends.splice(i,1);save();render()}
+$('addFriend').onclick=()=>{let n=$('friendName').value.trim();if(!n)return toast('Введи имя');if(state.friends.includes(n))return toast('Уже в избранном');state.friends.push(n);$('friendName').value='';save();render();toast('Друг добавлен!')};
+$('sendMessage').onclick=()=>{let t=$('messageInput').value.trim();if(!t)return;state.messages.push({name:state.name,text:t});$('messageInput').value='';save();render()};
+$('saveName').onclick=()=>{let n=$('nameInput').value.trim();if(!n)return toast('Введи имя');state.name=n;save();render();toast('Имя сохранено')};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));});
+$('resetBtn').onclick=()=>{if(confirm('Точно сбросить весь прогресс?')){localStorage.removeItem('starClickerSave');location.reload()}};
+setInterval(()=>{if(state.sec>0){state.balance+=state.sec;state.total+=state.sec;save();render()}},1000);
+window.buyUpgrade=buyUpgrade;window.sendGift=sendGift;window.removeFriend=removeFriend;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installBtn').style.display='block'});
+$('installBtn').onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('installBtn').style.display='none'};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
